@@ -109,15 +109,6 @@
     );
   }
 
-  function completedTotals() {
-    return state.players.map((_, playerIndex) =>
-      ROUNDS.reduce((sum, round) => {
-        if (!state.scores[round].every((value) => typeof value === "number")) return sum;
-        return sum + state.scores[round][playerIndex];
-      }, 0)
-    );
-  }
-
   function filledRoundCount() {
     return ROUNDS.filter((round) => state.scores[round].every((value) => typeof value === "number")).length;
   }
@@ -135,11 +126,11 @@
   }
 
   function ranking() {
-    const closedTotals = completedTotals();
+    const liveTotals = totals();
     const rows = state.players.map((name, index) => ({
       name,
       index,
-      total: closedTotals[index],
+      total: liveTotals[index],
     }));
     rows.sort((a, b) => a.total - b.total || a.index - b.index);
     let place = 1;
@@ -150,7 +141,7 @@
   }
 
   function leaders() {
-    if (filledRoundCount() === 0) return [];
+    if (!hasAnyScore()) return [];
     const ranked = ranking();
     const best = ranked[0].total;
     return ranked.filter((row) => row.total === best);
@@ -281,10 +272,8 @@
     const lead = leaders();
     els.rankingList.innerHTML = "";
 
-    if (filledRoundCount() === 0) {
-      els.leaderLabel.textContent = hasAnyScore()
-        ? "Feche a rodada para atualizar a liderança"
-        : "Aguardando a primeira rodada";
+    if (!hasAnyScore()) {
+      els.leaderLabel.textContent = "Menor pontuação vence";
     } else if (lead.length === 1) {
       els.leaderLabel.textContent = `Na frente: ${lead[0].name} · ${lead[0].total} pts`;
     } else {

@@ -35,6 +35,7 @@
     scoreHeadRow: document.getElementById("score-head-row"),
     scoreBody: document.getElementById("score-body"),
     scoreTotalRow: document.getElementById("score-total-row"),
+    rankingStrip: document.querySelector(".ranking-strip"),
     resultsPanel: document.getElementById("results-panel"),
     resultsLead: document.getElementById("results-lead"),
     resultsWarning: document.getElementById("results-warning"),
@@ -257,6 +258,7 @@
     document.body.classList.remove("is-playing");
     els.setupScreen.hidden = false;
     els.gameScreen.hidden = true;
+    els.rankingStrip?.classList.remove("is-stuck");
     renderCountButtons();
     renderNameFields();
     showSetupError("");
@@ -283,6 +285,7 @@
     renderRanking();
     renderTable(current);
     renderResults();
+    updateRankingStuck();
   }
 
   function renderRanking() {
@@ -449,6 +452,7 @@
     renderRanking();
     updateTableChrome(current);
     renderResults();
+    updateRankingStuck();
   }
 
   function updateTableChrome(current) {
@@ -489,66 +493,71 @@
   }
 
   function pipLayout(value) {
-    const grid3 = {
+    const x2 = [28, 72];
+    const x3 = [22, 50, 78];
+    const x4 = [16, 38.5, 61.5, 84];
+    const y2 = [32, 68];
+    const y3 = [24, 50, 76];
+    const row = (xs, y) => xs.map((x) => [x, y]);
+    const layouts = {
       0: [],
       1: [[50, 50]],
-      2: [[24, 24], [76, 76]],
-      3: [[24, 24], [50, 50], [76, 76]],
-      4: [[24, 24], [76, 24], [24, 76], [76, 76]],
-      5: [[24, 24], [76, 24], [50, 50], [24, 76], [76, 76]],
-      6: [[24, 24], [76, 24], [24, 50], [76, 50], [24, 76], [76, 76]],
-      7: [[24, 24], [76, 24], [24, 50], [50, 50], [76, 50], [24, 76], [76, 76]],
-      8: [[24, 22], [50, 22], [76, 22], [24, 50], [76, 50], [24, 78], [50, 78], [76, 78]],
-      9: [[24, 22], [50, 22], [76, 22], [24, 50], [50, 50], [76, 50], [24, 78], [50, 78], [76, 78]],
+      2: [[26, 28], [74, 72]],
+      3: [[26, 28], [50, 50], [74, 72]],
+      4: [...row(x2, y2[0]), ...row(x2, y2[1])],
+      5: [...row(x2, y2[0]), [50, 50], ...row(x2, y2[1])],
+      6: [...row(x3, y2[0]), ...row(x3, y2[1])],
+      7: [...row(x3, y3[0]), [50, 50], ...row(x3, y3[2])],
+      8: [...row(x3, y3[0]), [x3[0], 50], [x3[2], 50], ...row(x3, y3[2])],
+      9: [...row(x3, y3[0]), ...row(x3, y3[1]), ...row(x3, y3[2])],
+      10: [...row(x4, y3[0]), [x4[1], 50], [x4[2], 50], ...row(x4, y3[2])],
+      11: [...row(x4, y3[0]), ...row(x3, 50), ...row(x4, y3[2])],
+      12: [...row(x4, y3[0]), ...row(x4, y3[1]), ...row(x4, y3[2])],
     };
-    if (value <= 9) return grid3[value];
-
-    const cols = [24, 50, 76];
-    const rows = [16, 38.5, 61.5, 84];
-    const points = [];
-    for (const y of rows) {
-      points.push([cols[0], y], [cols[2], y]);
-    }
-    if (value === 10) {
-      points.push([cols[1], rows[1]], [cols[1], rows[2]]);
-    } else if (value === 11) {
-      points.push([cols[1], 16], [cols[1], 50], [cols[1], 84]);
-    } else {
-      for (const y of rows) points.push([cols[1], y]);
-    }
-    return points;
+    return layouts[value] || [];
   }
 
   function pipRadius(value) {
-    if (value >= 10) return 5.1;
-    if (value >= 7) return 6.1;
-    return 7.1;
+    if (value >= 10) return 4.6;
+    if (value >= 6) return 5.6;
+    return 6.6;
   }
 
-  function halfPips(value, originX, originY, size) {
+  function halfPips(value, originX, originY, width, height) {
     const color = PIP_COLORS[value];
-    const radius = (pipRadius(value) / 100) * size;
+    const radius = (pipRadius(value) / 100) * Math.min(width, height);
     const stroke = value === 6 ? "#854d0e" : "none";
     const strokeWidth = value === 6 ? 0.35 : 0;
     return pipLayout(value)
       .map(([x, y]) => {
-        const cx = originX + (x / 100) * size;
-        const cy = originY + (y / 100) * size;
+        const cx = originX + (x / 100) * width;
+        const cy = originY + (y / 100) * height;
         return `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${radius.toFixed(2)}" fill="${color}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`;
       })
       .join("");
   }
 
   function doubleTileSvg(value) {
-    const half = 28;
+    const halfW = 32;
+    const halfH = 28;
     return `
-      <svg class="double-tile" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true" focusable="false">
-        <rect x="1.2" y="1.2" width="61.6" height="31.6" rx="4.2" fill="#fffaf1" stroke="#2b2118" stroke-width="2"/>
-        <line x1="32" y1="3.2" x2="32" y2="30.8" stroke="#2b2118" stroke-width="2"/>
-        ${halfPips(value, 3, 3, half)}
-        ${halfPips(value, 33, 3, half)}
+      <svg class="double-tile" viewBox="0 0 72 34" width="72" height="34" aria-hidden="true" focusable="false">
+        <rect x="1.2" y="1.2" width="69.6" height="31.6" rx="4.2" fill="#fffaf1" stroke="#2b2118" stroke-width="2"/>
+        <line x1="36" y1="3.2" x2="36" y2="30.8" stroke="#2b2118" stroke-width="2"/>
+        ${halfPips(value, 3, 3, halfW, halfH)}
+        ${halfPips(value, 37, 3, halfW, halfH)}
       </svg>
     `;
+  }
+
+  function updateRankingStuck() {
+    const strip = els.rankingStrip;
+    if (!strip || els.gameScreen.hidden) {
+      strip?.classList.remove("is-stuck");
+      return;
+    }
+    const stickTop = Number.parseFloat(getComputedStyle(strip).top) || 0;
+    strip.classList.toggle("is-stuck", strip.getBoundingClientRect().top <= stickTop + 0.5);
   }
 
   function roundMarkHtml(round) {
@@ -591,6 +600,8 @@
   });
   els.rematchBtn.addEventListener("click", rematchSamePlayers);
   els.newPlayersBtn.addEventListener("click", resetToSetup);
+  window.addEventListener("scroll", updateRankingStuck, { passive: true });
+  window.addEventListener("resize", updateRankingStuck);
 
   const restoredMatch = load();
   if (restoredMatch) showGame();

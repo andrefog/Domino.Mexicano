@@ -34,7 +34,6 @@ body {
   margin: 0;
   min-height: 100%;
   max-width: 100%;
-  overflow-x: clip;
 }
 
 body {
@@ -314,7 +313,16 @@ body {
 }
 
 .ranking-strip {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 12;
   padding: 16px;
+  background: var(--paper);
+}
+
+.ranking-strip.is-stuck {
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: 0 10px 24px rgba(8, 18, 14, 0.28);
 }
 
 .ranking-head {
@@ -429,7 +437,7 @@ body {
   position: sticky;
   left: 0;
   z-index: 2;
-  min-width: 118px;
+  min-width: 128px;
   background: var(--ivory-2);
   font-weight: 800;
 }
@@ -480,7 +488,7 @@ body {
 
 .double-tile {
   display: block;
-  width: 64px;
+  width: 72px;
   height: 34px;
   flex: 0 0 auto;
 }
@@ -684,7 +692,7 @@ tr.is-done th {
   }
 
   body.is-playing .double-tile {
-    width: 52px;
+    width: 60px;
     height: 28px;
   }
 
@@ -732,7 +740,7 @@ tr.is-done th {
   }
 
   .score-table .round-col {
-    min-width: 108px;
+    min-width: 118px;
   }
 
   .round-mark {
@@ -744,8 +752,12 @@ tr.is-done th {
   }
 
   .double-tile {
-    width: 54px;
+    width: 62px;
     height: 29px;
+  }
+
+  .ranking-strip.is-stuck {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
   }
 }
 

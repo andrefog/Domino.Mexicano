@@ -3,6 +3,21 @@
   const ROUNDS = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
   const MIN_PLAYERS = 2;
   const MAX_PLAYERS = 8;
+  const PIP_COLORS = {
+    12: "#6b7280",
+    11: "#06b6d4",
+    10: "#f97316",
+    9: "#7c3aed",
+    8: "#0f766e",
+    7: "#111827",
+    6: "#eab308",
+    5: "#2563eb",
+    4: "#92400e",
+    3: "#dc2626",
+    2: "#16a34a",
+    1: "#1e3a8a",
+    0: "#1e3a8a",
+  };
 
   const els = {
     setupScreen: document.getElementById("setup-screen"),
@@ -16,6 +31,7 @@
     newMatchBtn: document.getElementById("new-match-btn"),
     rankingList: document.getElementById("ranking-list"),
     leaderLabel: document.getElementById("leader-label"),
+    scoreTable: document.getElementById("score-table"),
     scoreHeadRow: document.getElementById("score-head-row"),
     scoreBody: document.getElementById("score-body"),
     scoreTotalRow: document.getElementById("score-total-row"),
@@ -238,6 +254,7 @@
   }
 
   function showSetup() {
+    document.body.classList.remove("is-playing");
     els.setupScreen.hidden = false;
     els.gameScreen.hidden = true;
     renderCountButtons();
@@ -246,6 +263,7 @@
   }
 
   function showGame() {
+    document.body.classList.add("is-playing");
     els.setupScreen.hidden = true;
     els.gameScreen.hidden = false;
     renderGame();
@@ -290,6 +308,7 @@
 
   function renderTable(current) {
     const leadIndexes = new Set(leaders().map((row) => row.index));
+    els.scoreTable.dataset.players = String(state.players.length);
     els.scoreHeadRow.innerHTML = `<th class="round-col" scope="col">Rodada</th>`;
     for (const [index, name] of state.players.entries()) {
       const th = document.createElement("th");
@@ -309,7 +328,8 @@
       const roundHeader = document.createElement("th");
       roundHeader.scope = "row";
       roundHeader.className = "round-col";
-      roundHeader.innerHTML = `<span class="round-tile" title="Começa com o doble ${round}-${round}"><span>${round}</span><span>${round}</span></span>`;
+      roundHeader.setAttribute("aria-label", `Rodada ${round}, doble ${round}-${round}`);
+      roundHeader.innerHTML = roundMarkHtml(round);
       tr.appendChild(roundHeader);
 
       state.players.forEach((name, playerIndex) => {
@@ -323,6 +343,7 @@
         input.type = "number";
         input.min = "0";
         input.step = "1";
+        input.size = 4;
         input.inputMode = "numeric";
         input.autocomplete = "off";
         input.enterKeyHint = "next";
@@ -331,23 +352,10 @@
         input.setAttribute("aria-label", `${name}, rodada ${round}-${round}`);
         if (typeof value === "number") input.value = String(value);
 
-        const zeroBtn = document.createElement("button");
-        zeroBtn.type = "button";
-        zeroBtn.className = "zero-btn";
-        zeroBtn.textContent = "0";
-        zeroBtn.title = `${name} bateu nesta rodada`;
-        zeroBtn.setAttribute("aria-label", `Marcar 0 para ${name} na rodada ${round}`);
-        zeroBtn.setAttribute("aria-pressed", String(value === 0));
-
         input.addEventListener("input", () => onScoreInput(round, playerIndex, input.value));
         input.addEventListener("keydown", (event) => onScoreKeydown(event, round, playerIndex));
-        zeroBtn.addEventListener("click", () => {
-          setScore(round, playerIndex, 0);
-          renderGame();
-          focusScore(round, playerIndex);
-        });
 
-        cell.append(input, zeroBtn);
+        cell.append(input);
         td.appendChild(cell);
         tr.appendChild(td);
       });
@@ -456,8 +464,6 @@
       [...tr.querySelectorAll(".score-cell")].forEach((cell, playerIndex) => {
         const value = state.scores[round][playerIndex];
         cell.classList.toggle("is-zero", value === 0);
-        const zeroBtn = cell.querySelector(".zero-btn");
-        zeroBtn.setAttribute("aria-pressed", String(value === 0));
       });
     });
     const playerTotals = totals();
@@ -480,6 +486,78 @@
 
   function closeModal() {
     els.modalRoot.hidden = true;
+  }
+
+  function pipLayout(value) {
+    const grid3 = {
+      0: [],
+      1: [[50, 50]],
+      2: [[24, 24], [76, 76]],
+      3: [[24, 24], [50, 50], [76, 76]],
+      4: [[24, 24], [76, 24], [24, 76], [76, 76]],
+      5: [[24, 24], [76, 24], [50, 50], [24, 76], [76, 76]],
+      6: [[24, 24], [76, 24], [24, 50], [76, 50], [24, 76], [76, 76]],
+      7: [[24, 24], [76, 24], [24, 50], [50, 50], [76, 50], [24, 76], [76, 76]],
+      8: [[24, 22], [50, 22], [76, 22], [24, 50], [76, 50], [24, 78], [50, 78], [76, 78]],
+      9: [[24, 22], [50, 22], [76, 22], [24, 50], [50, 50], [76, 50], [24, 78], [50, 78], [76, 78]],
+    };
+    if (value <= 9) return grid3[value];
+
+    const cols = [24, 50, 76];
+    const rows = [16, 38.5, 61.5, 84];
+    const points = [];
+    for (const y of rows) {
+      points.push([cols[0], y], [cols[2], y]);
+    }
+    if (value === 10) {
+      points.push([cols[1], rows[1]], [cols[1], rows[2]]);
+    } else if (value === 11) {
+      points.push([cols[1], 16], [cols[1], 50], [cols[1], 84]);
+    } else {
+      for (const y of rows) points.push([cols[1], y]);
+    }
+    return points;
+  }
+
+  function pipRadius(value) {
+    if (value >= 10) return 5.1;
+    if (value >= 7) return 6.1;
+    return 7.1;
+  }
+
+  function halfPips(value, originX, originY, size) {
+    const color = PIP_COLORS[value];
+    const radius = (pipRadius(value) / 100) * size;
+    const stroke = value === 6 ? "#854d0e" : "none";
+    const strokeWidth = value === 6 ? 0.35 : 0;
+    return pipLayout(value)
+      .map(([x, y]) => {
+        const cx = originX + (x / 100) * size;
+        const cy = originY + (y / 100) * size;
+        return `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${radius.toFixed(2)}" fill="${color}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`;
+      })
+      .join("");
+  }
+
+  function doubleTileSvg(value) {
+    const half = 28;
+    return `
+      <svg class="double-tile" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true" focusable="false">
+        <rect x="1.2" y="1.2" width="61.6" height="31.6" rx="4.2" fill="#fffaf1" stroke="#2b2118" stroke-width="2"/>
+        <line x1="32" y1="3.2" x2="32" y2="30.8" stroke="#2b2118" stroke-width="2"/>
+        ${halfPips(value, 3, 3, half)}
+        ${halfPips(value, 33, 3, half)}
+      </svg>
+    `;
+  }
+
+  function roundMarkHtml(round) {
+    return `
+      <span class="round-mark" title="Começa com o doble ${round}-${round}">
+        <span class="round-number">${round}</span>
+        ${doubleTileSvg(round)}
+      </span>
+    `;
   }
 
   function escapeHtml(value) {

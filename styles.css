@@ -73,8 +73,8 @@ body {
 
 .topbar,
 .app {
-  width: min(1240px, calc(100% - 24px));
-  max-width: calc(100% - 24px);
+  width: min(1800px, calc(100% - 16px));
+  max-width: calc(100% - 16px);
   margin-inline: auto;
 }
 
@@ -375,17 +375,25 @@ body {
 .table-scroll {
   overflow: auto;
   max-width: 100%;
-  max-height: min(70vh, 760px);
   border-radius: 12px;
   border: 1px solid var(--line);
   -webkit-overflow-scrolling: touch;
 }
 
 .score-table {
-  width: 100%;
+  width: max-content;
+  max-width: none;
+  margin-inline: auto;
   border-collapse: separate;
   border-spacing: 0;
-  min-width: 640px;
+  min-width: 0;
+}
+
+.score-table[data-players="5"],
+.score-table[data-players="6"],
+.score-table[data-players="7"],
+.score-table[data-players="8"] {
+  width: 100%;
 }
 
 .score-table th,
@@ -439,7 +447,13 @@ body {
 }
 
 .player-head {
-  min-width: 88px;
+  min-width: 96px;
+}
+
+.score-table[data-players="2"] .player-head,
+.score-table[data-players="3"] .player-head,
+.score-table[data-players="4"] .player-head {
+  width: 128px;
 }
 
 .player-head.is-leader,
@@ -490,6 +504,7 @@ tr.is-done th {
 }
 
 .score-input {
+  min-width: 0;
   text-align: center;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -603,6 +618,82 @@ tr.is-done th {
   flex: 1 1 140px;
 }
 
+@media (min-width: 721px) {
+  body.is-playing {
+    min-height: 100dvh;
+  }
+
+  body.is-playing .topbar {
+    padding: 6px 0 2px;
+    align-items: center;
+  }
+
+  body.is-playing .brand-tile {
+    width: 42px;
+    height: 28px;
+  }
+
+  body.is-playing .topbar h1,
+  body.is-playing .game-toolbar h2 {
+    font-size: 1.35rem;
+  }
+
+  body.is-playing .app {
+    padding-bottom: 4px;
+  }
+
+  body.is-playing .game-screen {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  body.is-playing .game-toolbar .btn,
+  body.is-playing .btn {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  body.is-playing .ranking-strip {
+    padding: 6px 10px;
+  }
+
+  body.is-playing .ranking-head {
+    margin-bottom: 4px;
+  }
+
+  body.is-playing .rank-chip {
+    min-height: 28px;
+    padding: 3px 10px;
+    font-size: 0.92rem;
+  }
+
+  body.is-playing .table-shell {
+    padding: 6px 6px 8px;
+  }
+
+  body.is-playing .score-table th,
+  body.is-playing .score-table td {
+    padding: 3px 4px;
+  }
+
+  body.is-playing .score-input {
+    min-height: 32px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    border-width: 1.5px;
+  }
+
+  body.is-playing .double-tile {
+    width: 52px;
+    height: 28px;
+  }
+
+  body.is-playing .table-hint {
+    margin-top: 4px;
+    font-size: 0.85rem;
+  }
+}
+
 @media (max-width: 720px) {
   .topbar {
     flex-direction: column;
@@ -623,12 +714,21 @@ tr.is-done th {
     align-items: stretch;
   }
 
-  .score-table {
-    min-width: 560px;
+  .player-head,
+  .score-table[data-players="2"] .player-head,
+  .score-table[data-players="3"] .player-head,
+  .score-table[data-players="4"] .player-head {
+    width: 96px;
+    min-width: 96px;
   }
 
-  .player-head {
-    min-width: 92px;
+  .score-table,
+  .score-table[data-players="5"],
+  .score-table[data-players="6"],
+  .score-table[data-players="7"],
+  .score-table[data-players="8"] {
+    width: max-content;
+    min-width: max-content;
   }
 
   .score-table .round-col {

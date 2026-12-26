@@ -31,6 +31,7 @@
     newMatchBtn: document.getElementById("new-match-btn"),
     rankingList: document.getElementById("ranking-list"),
     leaderLabel: document.getElementById("leader-label"),
+    scoreTable: document.getElementById("score-table"),
     scoreHeadRow: document.getElementById("score-head-row"),
     scoreBody: document.getElementById("score-body"),
     scoreTotalRow: document.getElementById("score-total-row"),
@@ -253,6 +254,7 @@
   }
 
   function showSetup() {
+    document.body.classList.remove("is-playing");
     els.setupScreen.hidden = false;
     els.gameScreen.hidden = true;
     renderCountButtons();
@@ -261,6 +263,7 @@
   }
 
   function showGame() {
+    document.body.classList.add("is-playing");
     els.setupScreen.hidden = true;
     els.gameScreen.hidden = false;
     renderGame();
@@ -305,6 +308,7 @@
 
   function renderTable(current) {
     const leadIndexes = new Set(leaders().map((row) => row.index));
+    els.scoreTable.dataset.players = String(state.players.length);
     els.scoreHeadRow.innerHTML = `<th class="round-col" scope="col">Rodada</th>`;
     for (const [index, name] of state.players.entries()) {
       const th = document.createElement("th");
@@ -339,6 +343,7 @@
         input.type = "number";
         input.min = "0";
         input.step = "1";
+        input.size = 4;
         input.inputMode = "numeric";
         input.autocomplete = "off";
         input.enterKeyHint = "next";

@@ -249,8 +249,7 @@ body {
 .field input:focus,
 .score-input:focus,
 .count-btn:focus-visible,
-.btn:focus-visible,
-.zero-btn:focus-visible {
+.btn:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
@@ -440,7 +439,7 @@ body {
 }
 
 .player-head {
-  min-width: 124px;
+  min-width: 88px;
 }
 
 .player-head.is-leader,
@@ -487,10 +486,7 @@ tr.is-done th {
 }
 
 .score-cell {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px;
-  align-items: center;
+  display: block;
 }
 
 .score-input {
@@ -513,23 +509,6 @@ tr.is-done th {
 .score-cell.is-zero .score-input {
   background: var(--winner-soft);
   border-color: #8fc9aa;
-}
-
-.zero-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  background: var(--ivory);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.zero-btn[aria-pressed="true"] {
-  background: var(--winner);
-  border-color: var(--winner);
-  color: #fff;
 }
 
 .table-hint {
@@ -649,7 +628,7 @@ tr.is-done th {
   }
 
   .player-head {
-    min-width: 128px;
+    min-width: 92px;
   }
 
   .score-table .round-col {

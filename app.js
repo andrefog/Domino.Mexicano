@@ -347,23 +347,10 @@
         input.setAttribute("aria-label", `${name}, rodada ${round}-${round}`);
         if (typeof value === "number") input.value = String(value);
 
-        const zeroBtn = document.createElement("button");
-        zeroBtn.type = "button";
-        zeroBtn.className = "zero-btn";
-        zeroBtn.textContent = "0";
-        zeroBtn.title = `${name} bateu nesta rodada`;
-        zeroBtn.setAttribute("aria-label", `Marcar 0 para ${name} na rodada ${round}`);
-        zeroBtn.setAttribute("aria-pressed", String(value === 0));
-
         input.addEventListener("input", () => onScoreInput(round, playerIndex, input.value));
         input.addEventListener("keydown", (event) => onScoreKeydown(event, round, playerIndex));
-        zeroBtn.addEventListener("click", () => {
-          setScore(round, playerIndex, 0);
-          renderGame();
-          focusScore(round, playerIndex);
-        });
 
-        cell.append(input, zeroBtn);
+        cell.append(input);
         td.appendChild(cell);
         tr.appendChild(td);
       });
@@ -472,8 +459,6 @@
       [...tr.querySelectorAll(".score-cell")].forEach((cell, playerIndex) => {
         const value = state.scores[round][playerIndex];
         cell.classList.toggle("is-zero", value === 0);
-        const zeroBtn = cell.querySelector(".zero-btn");
-        zeroBtn.setAttribute("aria-pressed", String(value === 0));
       });
     });
     const playerTotals = totals();

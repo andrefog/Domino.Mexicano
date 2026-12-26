@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b4332">
+  <meta name="description" content="Marcador de pontuação para Dominó Mexicano. Rodadas do 12 ao 0, menor pontuação vence.">
+  <title>Dominó Mexicano — Marcador</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="felt" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">
+        <span></span><span></span>
+      </span>
+      <div>
+        <p class="eyebrow">Mesa de jogo</p>
+        <h1>Dominó Mexicano</h1>
+      </div>
+    </div>
+    <p class="tagline">Rodadas do 12 ao 0 · menor pontuação vence</p>
+  </header>
+
+  <main id="app" class="app">
+    <section id="setup-screen" class="panel setup-panel" aria-labelledby="setup-title">
+      <div class="panel-head">
+        <p class="eyebrow">Nova partida</p>
+        <h2 id="setup-title">Quem vai jogar?</h2>
+        <p class="lede">Escolha de 2 a 8 jogadores, escreva os nomes e comece a marcar as rodadas.</p>
+      </div>
+
+      <fieldset class="count-fieldset">
+        <legend>Número de jogadores</legend>
+        <div id="player-count" class="count-grid" role="radiogroup" aria-label="Número de jogadores"></div>
+      </fieldset>
+
+      <form id="setup-form" novalidate>
+        <div id="name-fields" class="name-grid"></div>
+        <p id="setup-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Começar partida</button>
+      </form>
+    </section>
+
+    <section id="game-screen" class="game-screen" hidden>
+      <div class="game-toolbar">
+        <div>
+          <p class="eyebrow" id="match-status">Partida em andamento</p>
+          <h2 id="game-title">Placar da mesa</h2>
+        </div>
+        <button type="button" id="new-match-btn" class="btn btn-ghost">Nova partida</button>
+      </div>
+
+      <section class="ranking-strip" aria-labelledby="ranking-title">
+        <div class="ranking-head">
+          <h3 id="ranking-title">Classificação das rodadas fechadas</h3>
+          <p id="leader-label" class="leader-label">Aguardando a primeira rodada</p>
+        </div>
+        <ol id="ranking-list" class="ranking-list"></ol>
+      </section>
+
+      <div class="table-shell">
+        <div class="table-scroll" tabindex="0" aria-label="Planilha de pontuação, role para o lado se precisar">
+          <table id="score-table" class="score-table">
+            <caption class="sr-only">Pontos restantes de cada jogador ao fim de cada rodada, do 12 ao 0</caption>
+            <thead>
+              <tr id="score-head-row"></tr>
+            </thead>
+            <tbody id="score-body"></tbody>
+            <tfoot>
+              <tr id="score-total-row"></tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="table-hint">Toque em <strong>0</strong> quando o jogador bater. Qualquer rodada pode ser corrigida depois.</p>
+      </div>
+
+      <section id="results-panel" class="panel results-panel" hidden aria-labelledby="results-title">
+        <p class="eyebrow">Fim de jogo</p>
+        <h2 id="results-title">Resultado final</h2>
+        <p id="results-lead" class="lede"></p>
+        <p id="results-warning" class="form-error" hidden></p>
+        <ol id="podium" class="podium"></ol>
+        <div class="results-actions">
+          <button type="button" id="rematch-btn" class="btn btn-primary">Jogar de novo com os mesmos</button>
+          <button type="button" id="new-players-btn" class="btn btn-ghost">Novos jogadores</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="modal-root" class="modal-root" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Começar uma nova partida?</h2>
+      <p>A pontuação atual será apagada. Escolha como continuar.</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-same" class="btn btn-primary">Mesmos jogadores</button>
+        <button type="button" id="modal-new" class="btn btn-secondary">Novos jogadores</button>
+        <button type="button" id="modal-cancel" class="btn btn-ghost" data-close-modal>Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
